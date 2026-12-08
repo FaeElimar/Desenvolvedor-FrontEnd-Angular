@@ -3,8 +3,6 @@
 
 // TODO 5 (parte C): dentro de .topo acrescente  --foco: var(--branco);  (fundo azul = foco branco)
 .topo {
-
-  --foco: var(--branco);
   // a mat-toolbar tem altura fixa; liberamos para o menu quebrar linha no celular
   height: auto;
   min-height: 64px;
@@ -15,8 +13,7 @@
   flex-wrap: wrap;
   gap: espaco(1);
   white-space: normal;
-
-  
+  --foco: var(--branco);
 
   @include a-partir-de(md) {
     padding: espaco(1) espaco(3);

@@ -1,5 +1,4 @@
 // app.ts - COMPONENTE RAIZ: agora só MONTA o layout (header + página + footer).
-// Semana 6: o cabeçalho e o rodapé viraram componentes próprios em core/layout.
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Footer } from '@core/layout/footer/footer';
@@ -11,8 +10,8 @@ import { Header } from '@core/layout/header/header';
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
+
 export class App {
-  // Com <base href="/">, o link "#conteudo" recarregaria o Início: movemos o foco por código.
   irParaConteudo(evento: Event, conteudo: HTMLElement): void {
     evento.preventDefault();
     conteudo.focus();

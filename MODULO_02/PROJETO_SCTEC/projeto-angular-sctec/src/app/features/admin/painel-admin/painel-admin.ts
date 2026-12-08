@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { AuthService } from '@core/auth/auth-service';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
-import { NivelCurso, SharedModule } from '@shared';
+import { DURACAO_AVISO_MS, NivelCurso, SharedModule } from '@shared';
 
 @Component({
   selector: 'app-painel-admin',
@@ -43,7 +43,7 @@ export class PainelAdmin implements OnInit {
     }
   }
 
-  adicionar(): void {
+  adicionarCurso(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -51,7 +51,7 @@ export class PainelAdmin implements OnInit {
     const id = Date.now(); // id provisório (num back-end real, quem gera é o banco)
     const curso = { id, ...this.form.getRawValue(), imagem: `https://picsum.photos/seed/${id}/800/450` };
     this.store.dispatch(CursosActions.adicionarCurso({ curso }));
-    this.snackBar.open(`Curso "${curso.nome}" adicionado ao catálogo.`, 'OK', { duration: 3000 });
+    this.snackBar.open(`Curso "${curso.nome}" adicionado ao catálogo.`, 'OK', { duration: DURACAO_AVISO_MS.CURTO });
     this.form.reset();
   }
 }

@@ -5,7 +5,14 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CepService } from '@core/services/cep-service';
-import { Aluno, Endereco, SharedModule } from '@shared';
+import {
+  Aluno,
+  DURACAO_AVISO_MS,
+  Endereco,
+  SharedModule,
+  ehCepCompleto,
+  somenteNumeros,
+} from '@shared';
 
 @Component({
   selector: 'app-cadastro-aluno',
@@ -34,48 +41,62 @@ export class CadastroAluno {
   carregando = signal(false);
   erroCep = signal('');
 
-  enviar(): void {
+  salvarCadastro(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.snackBar.open('Confira os campos destacados em vermelho.', 'OK', { duration: 3000 });
+      this.snackBar.open('Confira os campos destacados em vermelho.', 'OK', {
+        duration: DURACAO_AVISO_MS.CURTO,
+      });
       return;
     }
     const dados = this.form.getRawValue();
     this.alunoSalvo.set({ ...dados, cadastradoEm: new Date() });
-    this.snackBar.open(`Aluno ${dados.nome} cadastrado com sucesso!`, 'Fechar', { duration: 4000 });
+    this.snackBar.open(`Aluno ${dados.nome} cadastrado com sucesso!`, 'Fechar', {
+      duration: DURACAO_AVISO_MS.LONGO,
+    });
   }
 
-  limpar(): void {
+  limparFormulario(): void {
     this.form.reset();
     this.alunoSalvo.set(null);
-    this.endereco.set(null);
-    this.erroCep.set('');
+    this.limparResultadoDoCep();
   }
 
   buscarCep(): void {
-    const cep = String(this.form.controls.cep.value ?? '').replace(/\D/g, '');
-    this.endereco.set(null);
-    this.erroCep.set('');
+    const cep = somenteNumeros(this.form.controls.cep.value);
+    this.limparResultadoDoCep();
 
-    if (cep.length !== 8) {
+    if (!ehCepCompleto(cep)) {
       this.erroCep.set('Digite um CEP com 8 números.');
       return;
     }
+    this.consultarCep(cep);
+  }
 
+  private limparResultadoDoCep(): void {
+    this.endereco.set(null);
+    this.erroCep.set('');
+  }
+
+  private consultarCep(cep: string): void {
     this.carregando.set(true);
     this.cepService.buscar(cep).subscribe({
-      next: (resposta) => {
-        this.carregando.set(false);
-        if (resposta.erro) {
-          this.erroCep.set('CEP não encontrado.');
-          return;
-        }
-        this.endereco.set(resposta);
-      },
-      error: () => {
-        this.carregando.set(false);
-        this.erroCep.set('Não foi possível consultar o CEP. Verifique a internet.');
-      },
+      next: (resposta) => this.mostrarResposta(resposta),
+      error: () => this.mostrarFalhaDoCep('Não foi possível consultar o CEP. Verifique a internet.'),
     });
+  }
+
+  private mostrarResposta(resposta: Endereco): void {
+    if (resposta.erro) {
+      this.mostrarFalhaDoCep('CEP não encontrado.');
+      return;
+    }
+    this.carregando.set(false);
+    this.endereco.set(resposta);
+  }
+
+  private mostrarFalhaDoCep(mensagem: string): void {
+    this.carregando.set(false);
+    this.erroCep.set(mensagem);
   }
 }

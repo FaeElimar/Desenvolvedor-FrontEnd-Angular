@@ -1,11 +1,11 @@
 // minhas-inscricoes.ts - NOVA PÁGINA (rota /inscricoes). Criada com:
 //   ng g c features/inscricoes/minhas-inscricoes
 // Ela não conversa com a lista de cursos: as duas leem a MESMA Store. É isso que é estado GLOBAL.
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
-import { SharedModule } from '@shared';
+import { SharedModule, formatarQuantidade } from '@shared';
 
 @Component({
   selector: 'app-minhas-inscricoes',
@@ -20,6 +20,10 @@ export class MinhasInscricoes {
   protected readonly cursos = this.store.selectSignal(cursosFeature.selectCursosInscritos);
   protected readonly total = this.store.selectSignal(cursosFeature.selectTotalInscritos);
   protected readonly cargaHoraria = this.store.selectSignal(cursosFeature.selectCargaHorariaTotal);
+
+  protected readonly totalEmTexto = computed(() =>
+    formatarQuantidade(this.total(), 'curso', 'cursos'),
+  );
 
   cancelar(cursoId: number): void {
     this.store.dispatch(CursosActions.cancelarInscricao({ cursoId }));

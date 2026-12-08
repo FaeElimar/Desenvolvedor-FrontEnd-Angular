@@ -20,7 +20,6 @@
   }
 }
 
-// CARTÃO: o visual de "bloco branco" do projeto, com padding configurável (valor padrão = 24px).
 @mixin cartao($padding: espaco(3)) {
   background: var(--branco);
   border: 1px solid var(--borda);
@@ -30,8 +29,9 @@
 }
 
 // FOCO VISÍVEL: acessibilidade para quem navega pelo teclado (Tab).
-// TODO 5 (parte B): no mixin abaixo troque var(--laranja) por var(--foco).
+
 @mixin foco-visivel {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
+

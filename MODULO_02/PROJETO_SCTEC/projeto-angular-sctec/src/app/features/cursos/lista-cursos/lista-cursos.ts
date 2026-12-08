@@ -48,8 +48,12 @@ export class ListaCursos implements OnInit {
     this.store.dispatch(CursosActions.cancelarInscricao({ cursoId }));
   }
 
-  protected readonly inscritosSet = computed(() => new Set(this.inscritos()));
-  
+  private readonly idsInscritos = computed(() => new Set(this.inscritos()));
+
+  estaInscrito(cursoId: number): boolean {
+    return this.idsInscritos().has(cursoId);
+  }
+
   tentarNovamente(): void {
     this.store.dispatch(CursosActions.carregar());
   }
