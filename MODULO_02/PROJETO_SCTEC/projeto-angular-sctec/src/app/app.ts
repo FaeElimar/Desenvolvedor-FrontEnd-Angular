@@ -10,7 +10,6 @@ import { Header } from '@core/layout/header/header';
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-
 export class App {
   irParaConteudo(evento: Event, conteudo: HTMLElement): void {
     evento.preventDefault();
