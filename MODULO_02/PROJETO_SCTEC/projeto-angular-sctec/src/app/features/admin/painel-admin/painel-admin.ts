@@ -43,21 +43,16 @@ export class PainelAdmin implements OnInit {
     }
   }
 
-  adicionarCurso(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const id = Date.now(); // id provisório (num back-end real, quem gera é o banco)
-    const curso = {
-      id,
-      ...this.form.getRawValue(),
-      imagem: `https://picsum.photos/seed/${id}/800/450`,
-    };
-    this.store.dispatch(CursosActions.adicionarCurso({ curso }));
-    this.snackBar.open(`Curso "${curso.nome}" adicionado ao catálogo.`, 'OK', {
-      duration: DURACAO_AVISO_MS.CURTO,
-    });
-    this.form.reset();
+adicionarCurso(): void {
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
   }
+  const curso = criarCurso(this.form.getRawValue(), Date.now());
+  this.store.dispatch(CursosActions.adicionarCurso({ curso }));
+  this.snackBar.open(`Curso "${curso.nome}" adicionado ao catálogo.`, 'OK', {
+    duration: DURACAO_AVISO_MS.CURTO,
+  });
+  this.form.reset();
+}
 }

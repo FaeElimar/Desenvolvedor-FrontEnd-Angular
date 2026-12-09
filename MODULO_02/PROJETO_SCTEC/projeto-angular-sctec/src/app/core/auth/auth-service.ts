@@ -2,18 +2,21 @@
 // Estado global SIMPLES com signals (a outra solução de estado da semana, ao lado do NgRx).
 //
 // Fluxo do login (API pública DummyJSON):
-//   1) POST /auth/login  { username, password }  -> devolve o accessToken (JWT)
-//   2) GET  /auth/me     (o INTERCEPTOR coloca  Authorization: Bearer <token>)  -> devolve o usuário e o perfil
-//   3) guarda token + usuário no localStorage (para sobreviver ao F5)
+// 1) POST /auth/login { username, password } -> devolve o accessToken (JWT)
+// 2) GET /auth/me (o INTERCEPTOR coloca Authorization: Bearer <token>) -> devolve o usuário e o perfil
+// 3) guarda token + usuário no localStorage (para sobreviver ao F5)
+
 import { HttpClient } from '@angular/common/http';
-import { Service, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, map, switchMap, tap } from 'rxjs';
 import { Credenciais, RespostaLogin, Usuario } from '@shared/models/usuario';
 import { environment } from '@env/environment';
+import { ARMAZENAMENTO } from './armazenamento';
 
-// Aula 3: o endereço da API vem do ENVIRONMENT (muda entre desenvolvimento e produção)
+// o endereço da API vem do ENVIRONMENT (muda entre desenvolvimento e produção)
 export const API_AUTH = environment.apiAuth;
+
 const CHAVE_TOKEN = 'sctec.token';
 const CHAVE_USUARIO = 'sctec.usuario';
 
@@ -27,14 +30,13 @@ interface UsuarioApi {
   role: string; // 'admin' | 'moderator' | 'user'
 }
 
-// TODO S9.4 (TESTABILIDADE - DEPENDÊNCIA ESCONDIDA):
-//   a) crie o campo:  private armazenamento = inject(ARMAZENAMENTO);
-//      (import { ARMAZENAMENTO } from './armazenamento';)
-//   b) troque TODOS os "localStorage." desta classe por "this.armazenamento."
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private armazenamento = inject(ARMAZENAMENTO);
 
   // ESTADO (privado, só o service altera)
   private readonly _token = signal<string | null>(null);
@@ -73,21 +75,22 @@ export class AuthService {
   }
 
   private salvarSessao(): void {
-    localStorage.setItem(CHAVE_TOKEN, this._token() ?? '');
-    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(this._usuario()));
+    this.armazenamento.setItem(CHAVE_TOKEN, this._token() ?? '');
+    this.armazenamento.setItem(CHAVE_USUARIO, JSON.stringify(this._usuario()));
   }
 
   private limparSessao(): void {
     this._token.set(null);
     this._usuario.set(null);
-    localStorage.removeItem(CHAVE_TOKEN);
-    localStorage.removeItem(CHAVE_USUARIO);
+    this.armazenamento.removeItem(CHAVE_TOKEN);
+    this.armazenamento.removeItem(CHAVE_USUARIO);
   }
 
   // Ao abrir o app (ou F5): recupera a sessão, se o token ainda for válido
   private restaurarSessao(): void {
-    const token = localStorage.getItem(CHAVE_TOKEN);
-    const usuario = localStorage.getItem(CHAVE_USUARIO);
+    const token = this.armazenamento.getItem(CHAVE_TOKEN);
+    const usuario = this.armazenamento.getItem(CHAVE_USUARIO);
+
     if (token && usuario && !tokenExpirado(token)) {
       this._token.set(token);
       this._usuario.set(JSON.parse(usuario) as Usuario);
@@ -109,13 +112,11 @@ function paraUsuario(api: UsuarioApi): Usuario {
 
 // O JWT tem 3 partes separadas por ponto: HEADER.PAYLOAD.ASSINATURA
 // O PAYLOAD é só Base64 (qualquer um lê!). Nele vem "exp": a data de expiração em segundos.
-// TODO S9.3 (TESTABILIDADE - O RELÓGIO): quem chama passa a poder dizer que horas são.
-//   Troque Date.now() por "agora" dentro da função.
 export function tokenExpirado(token: string, agora: number = Date.now()): boolean {
   try {
     const payloadBase64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const payload = JSON.parse(atob(payloadBase64)) as { exp?: number };
-    return !payload.exp || payload.exp * 1000 < Date.now();
+    return !payload.exp || payload.exp * 1000 < agora;
   } catch {
     return true; // token malformado = expirado
   }
