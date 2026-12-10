@@ -10,6 +10,7 @@ import { AuthService } from '@core/auth/auth-service';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
 import { DURACAO_AVISO_MS, NivelCurso, SharedModule } from '@shared';
+import { criarCurso } from './criar-curso';
 
 @Component({
   selector: 'app-painel-admin',
