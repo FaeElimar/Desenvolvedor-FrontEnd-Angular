@@ -1,5 +1,3 @@
-// lista-cursos.ts - PÁGINA da feature cursos (rota /cursos).
-// Semana 7 · Aula 1: os dados NÃO vêm mais do service direto. A página:
 //   LÊ da Store com selectSignal(selector)   -> devolve um signal (igual aos da Semana 4)
 //   AVISA a Store com dispatch(action)        -> o reducer/effect fazem o resto
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -7,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
 import { SharedModule, filtrarCursos } from '@shared';
+import { carregarCursosSeVazio } from '@core/state/carregar-cursos-se-vazio';
 
 @Component({
   selector: 'app-lista-cursos',
@@ -33,10 +32,7 @@ export class ListaCursos implements OnInit {
   }
 
   ngOnInit(): void {
-    // Só busca na API se a lista ainda estiver vazia (a Store funciona como um cache)
-    if (this.cursos().length === 0) {
-      this.store.dispatch(CursosActions.carregar());
-    }
+    carregarCursosSeVazio(this.store);
   }
 
   // ESCRITA: a página só AVISA o que aconteceu

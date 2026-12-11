@@ -4,13 +4,14 @@
 // o curso novo aparece na hora em /cursos, sem nenhuma ligação direta entre as páginas.
 import { Component, OnInit, inject } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Store } from '@ngrx/store';
 import { AuthService } from '@core/auth/auth-service';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
-import { DURACAO_AVISO_MS, NivelCurso, SharedModule } from '@shared';
+import { AvisoService } from '@core/services/aviso-service'; // ajuste o caminho se necessário
+import { NivelCurso, SharedModule } from '@shared';
 import { criarCurso } from './criar-curso';
+import { carregarCursosSeVazio } from '@core/state/carregar-cursos-se-vazio';
 
 @Component({
   selector: 'app-painel-admin',
@@ -21,7 +22,7 @@ import { criarCurso } from './criar-curso';
 export class PainelAdmin implements OnInit {
   private store = inject(Store);
   private fb = inject(NonNullableFormBuilder);
-  private snackBar = inject(MatSnackBar);
+  private aviso = inject(AvisoService);
   protected readonly auth = inject(AuthService);
 
   protected readonly cursos = this.store.selectSignal(cursosFeature.selectLista);
@@ -39,21 +40,18 @@ export class PainelAdmin implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.cursos().length === 0) {
-      this.store.dispatch(CursosActions.carregar());
-    }
+    carregarCursosSeVazio(this.store);
   }
 
-adicionarCurso(): void {
-  if (this.form.invalid) {
-    this.form.markAllAsTouched();
-    return;
+  adicionarCurso(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    // id provisório: num back-end real, quem gera é o banco de dados
+    const curso = criarCurso(this.form.getRawValue(), Date.now());
+    this.store.dispatch(CursosActions.adicionarCurso({ curso }));
+    this.aviso.informar(`Curso "${curso.nome}" adicionado ao catálogo.`);
+    this.form.reset();
   }
-  const curso = criarCurso(this.form.getRawValue(), Date.now());
-  this.store.dispatch(CursosActions.adicionarCurso({ curso }));
-  this.snackBar.open(`Curso "${curso.nome}" adicionado ao catálogo.`, 'OK', {
-    duration: DURACAO_AVISO_MS.CURTO,
-  });
-  this.form.reset();
-}
 }

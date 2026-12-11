@@ -2,7 +2,12 @@
 // Semana 7 · Aula 1: Store do NgRx (estado global), effects e Redux DevTools.
 // Semana 7 · Aula 2: interceptor HTTP de autenticação.
 // Semana 7 · Aula 3: preloading e environment.
-import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  ErrorHandler,
+  LOCALE_ID,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localePt from '@angular/common/locales/pt';
@@ -16,13 +21,15 @@ import * as cursosEffects from '@core/state/cursos.effects';
 import { cursosFeature } from '@core/state/cursos.feature';
 import { environment } from '@env/environment';
 import { routes } from './app.routes';
+import { TratadorGlobalDeErros } from '@core/errors/tratador-global-de-erros';
 
 registerLocaleData(localePt);
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withPreloading(PreloadAllModules)),
+    { provide: ErrorHandler, useClass: TratadorGlobalDeErros },
+    // Aula 2: todo pedido HTTP passa pelo authInterceptor (coloca o token)
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     provideNgxMask(),

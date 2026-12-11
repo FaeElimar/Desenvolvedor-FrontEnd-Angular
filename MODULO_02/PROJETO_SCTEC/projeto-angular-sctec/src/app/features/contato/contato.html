@@ -15,30 +15,11 @@
         #nome="ngModel"
         required
         minlength="3"
-        [attr.aria-invalid]="nome.invalid && (nome.touched || f.submitted)"
-        [attr.aria-describedby]="nome.invalid && (nome.touched || f.submitted) ? 'nome-erro' : null"
+        [attr.aria-invalid]="mostrarErro(nome, f)"
+        [attr.aria-describedby]="mostrarErro(nome, f) ? 'nome-erro' : null"
       />
       @if (nome.invalid && (nome.touched || f.submitted)) {
         <small class="erro" id="nome-erro">Informe seu nome (mínimo 3 letras).</small>
-      }
-    </div>
-    <div class="campo">
-      <label for="email">E-mail</label>
-      <input
-        id="email"
-        name="email"
-        type="email"
-        [(ngModel)]="contato.email"
-        #email="ngModel"
-        required
-        email
-        [attr.aria-invalid]="email.invalid && (email.touched || f.submitted)"
-        [attr.aria-describedby]="
-          email.invalid && (email.touched || f.submitted) ? 'email-erro' : null
-        "
-      />
-      @if (email.invalid && (email.touched || f.submitted)) {
-        <small class="erro" id="email-erro">Informe um e-mail válido.</small>
       }
     </div>
     <div class="campo">
@@ -50,12 +31,26 @@
         [(ngModel)]="contato.mensagem"
         #mensagem="ngModel"
         required
-        [attr.aria-invalid]="mensagem.invalid && (mensagem.touched || f.submitted)"
-        [attr.aria-describedby]="
-          mensagem.invalid && (mensagem.touched || f.submitted) ? 'mensagem-erro' : null
-        "
+        [attr.aria-invalid]="mostrarErro(mensagem, f)"
+        [attr.aria-describedby]="mostrarErro(mensagem, f) ? 'mensagem-erro' : null"
       ></textarea>
-      @if (mensagem.invalid && (mensagem.touched || f.submitted)) {
+      @if (mostrarErro(mensagem, f)) {
+        <small class="erro" id="mensagem-erro">Escreva sua mensagem.</small>
+      }
+    </div>
+    <div class="campo">
+      <label for="mensagem">Mensagem</label>
+      <textarea
+        id="mensagem"
+        name="mensagem"
+        rows="4"
+        [(ngModel)]="contato.mensagem"
+        #mensagem="ngModel"
+        required
+        [attr.aria-invalid]="mostrarErro(mensagem, f)"
+        [attr.aria-describedby]="mostrarErro(mensagem, f) ? 'mensagem-erro' : null"
+      ></textarea>
+      @if (mostrarErro(mensagem, f)) {
         <small class="erro" id="mensagem-erro">Escreva sua mensagem.</small>
       }
     </div>

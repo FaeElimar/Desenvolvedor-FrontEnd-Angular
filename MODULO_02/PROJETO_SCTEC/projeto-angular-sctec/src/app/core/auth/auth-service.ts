@@ -1,22 +1,13 @@
-// auth-service.ts - AUTENTICAÇÃO (Semana 7 · Aula 2). Mora em core/: existe UMA sessão para o app inteiro.
-// Estado global SIMPLES com signals (a outra solução de estado da semana, ao lado do NgRx).
-//
-// Fluxo do login (API pública DummyJSON):
-// 1) POST /auth/login { username, password } -> devolve o accessToken (JWT)
-// 2) GET /auth/me (o INTERCEPTOR coloca Authorization: Bearer <token>) -> devolve o usuário e o perfil
-// 3) guarda token + usuário no localStorage (para sobreviver ao F5)
-
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, map, switchMap, tap } from 'rxjs';
 import { Credenciais, RespostaLogin, Usuario } from '@shared/models/usuario';
 import { environment } from '@env/environment';
 import { ARMAZENAMENTO } from './armazenamento';
 
-// o endereço da API vem do ENVIRONMENT (muda entre desenvolvimento e produção)
+// Aula 3: o endereço da API vem do ENVIRONMENT (muda entre desenvolvimento e produção)
 export const API_AUTH = environment.apiAuth;
-
 const CHAVE_TOKEN = 'sctec.token';
 const CHAVE_USUARIO = 'sctec.usuario';
 
@@ -30,9 +21,7 @@ interface UsuarioApi {
   role: string; // 'admin' | 'moderator' | 'user'
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
@@ -87,14 +76,24 @@ export class AuthService {
   }
 
   // Ao abrir o app (ou F5): recupera a sessão, se o token ainda for válido
+  // TODO S9.5 (BUG DE VERDADE): se o texto salvo estiver quebrado, JSON.parse lança um erro
+  //   e o site inteiro fica em branco. Proteja com try/catch e, no catch, limpe a sessão.
   private restaurarSessao(): void {
     const token = this.armazenamento.getItem(CHAVE_TOKEN);
     const usuario = this.armazenamento.getItem(CHAVE_USUARIO);
-
     if (token && usuario && !tokenExpirado(token)) {
-      this._token.set(token);
-      this._usuario.set(JSON.parse(usuario) as Usuario);
+      this.restaurarUsuario(token, usuario);
     } else {
+      this.limparSessao();
+    }
+  }
+
+  private restaurarUsuario(token: string, usuarioSalvo: string): void {
+    try {
+      this._usuario.set(JSON.parse(usuarioSalvo) as Usuario);
+      this._token.set(token);
+    } catch {
+      // texto corrompido (edição manual, gravação interrompida): começa deslogado
       this.limparSessao();
     }
   }

@@ -5,7 +5,6 @@ import { Curso } from '../models/curso';
  * Ignora acentos e maiúsculas porque quem busca no celular costuma digitar
  * "analise" e precisa encontrar "Análise".
  */
-
 export function filtrarCursos(cursos: Curso[], termo: string): Curso[] {
   const busca = normalizar(termo);
   if (!busca) {

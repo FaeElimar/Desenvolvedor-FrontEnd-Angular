@@ -1,18 +1,11 @@
 // cadastro-aluno.ts - FORMULÁRIO REATIVO (Semana 5).
 // Semana 6 · Aula 3: campos do Angular Material (mat-form-field), máscaras do ngx-mask e
-// aviso de sucesso com MatSnackBar (um SERVICE do Material, pedido com inject()).
+// aviso de sucesso com AvisoService (pedido com inject()).
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { CepService } from '@core/services/cep-service';
-import {
-  Aluno,
-  DURACAO_AVISO_MS,
-  Endereco,
-  SharedModule,
-  ehCepCompleto,
-  somenteNumeros,
-} from '@shared';
+import { AvisoService } from '@core/services/aviso-service'; // ajuste o caminho se necessário
+import { Aluno, Endereco, SharedModule, ehCepCompleto, somenteNumeros } from '@shared';
 
 @Component({
   selector: 'app-cadastro-aluno',
@@ -23,7 +16,7 @@ import {
 export class CadastroAluno {
   private fb = inject(NonNullableFormBuilder);
   private cepService = inject(CepService);
-  private snackBar = inject(MatSnackBar);
+  private aviso = inject(AvisoService);
 
   readonly cursos = ['Angular', 'React', 'Java', 'Python', 'Banco de Dados'];
 
@@ -44,16 +37,12 @@ export class CadastroAluno {
   salvarCadastro(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.snackBar.open('Confira os campos destacados em vermelho.', 'OK', {
-        duration: DURACAO_AVISO_MS.CURTO,
-      });
+      this.aviso.informar('Confira os campos destacados em vermelho.');
       return;
     }
     const dados = this.form.getRawValue();
     this.alunoSalvo.set({ ...dados, cadastradoEm: new Date() });
-    this.snackBar.open(`Aluno ${dados.nome} cadastrado com sucesso!`, 'Fechar', {
-      duration: DURACAO_AVISO_MS.LONGO,
-    });
+    this.aviso.confirmar(`Aluno ${dados.nome} cadastrado com sucesso!`);
   }
 
   limparFormulario(): void {
